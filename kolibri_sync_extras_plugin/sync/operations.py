@@ -1,19 +1,15 @@
 import logging
 
 from django.core.management import call_command
-from kolibri.core.tasks.job import Job
-from kolibri.core.tasks.job import State
+from kolibri.core.tasks.job import Job, State
 from kolibri.core.tasks.main import job_storage
 from kolibri.utils.conf import OPTIONS
-from morango.constants import transfer_stages
-from morango.constants import transfer_statuses
+from morango.constants import transfer_stages, transfer_statuses
 from morango.constants.capabilities import ASYNC_OPERATIONS
 from morango.sync.operations import LocalOperation
 
 from kolibri_sync_extras_plugin.sync.context import BackgroundSessionContext
-from kolibri_sync_extras_plugin.tasks import get_job_id
-from kolibri_sync_extras_plugin.tasks import set_job_id
-
+from kolibri_sync_extras_plugin.tasks import get_job_id, set_job_id
 
 logger = logging.getLogger(__name__)
 
@@ -114,12 +110,8 @@ class BackgroundInitializeJobOperation(BackgroundJobOperation):
         self._assert(ASYNC_OPERATIONS in context.capabilities)
         current_stage = transfer_stages.stage(context.stage)
         # the initialization stage itself cannot be processed in the background
-        self._assert(
-            current_stage > transfer_stages.stage(transfer_stages.INITIALIZING)
-        )
-        self._assert(
-            current_stage < transfer_stages.stage(transfer_stages.TRANSFERRING)
-        )
+        self._assert(current_stage > transfer_stages.stage(transfer_stages.INITIALIZING))
+        self._assert(current_stage < transfer_stages.stage(transfer_stages.TRANSFERRING))
 
         job_state = self._get_or_queue_job(context, context.stage)
 
